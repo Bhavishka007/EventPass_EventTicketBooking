@@ -1,0 +1,49 @@
+# =============================================
+# EventPass – Root .gitignore
+# =============================================
+
+# Node modules (backend & frontend)
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variable files (NEVER commit these!)
+.env
+.env.local
+.env.development
+.env.production
+backend/.env
+frontend/.env
+
+# Build outputs
+dist/
+build/
+frontend/dist/
+backend/dist/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+
+# Editor & IDE files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Package manager lock files (optional – uncomment to ignore)
+# package-lock.json
+# yarn.lock
