@@ -6,8 +6,13 @@ const Home = () => {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // What the user is typing (controlled inputs) ...
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState('');
+  // ... and what was actually submitted (so we do not call the API on every keystroke)
+  const [applied, setApplied] = useState({ search: '', date: '' });
+
   const { socket } = useSocket();
 
   const fetchEvents = useCallback(async () => {
@@ -15,8 +20,8 @@ const Home = () => {
     setError('');
     try {
       const params = new URLSearchParams();
-      if (search) params.append('search', search);
-      if (dateFilter) params.append('date', dateFilter);
+      if (applied.search) params.append('search', applied.search);
+      if (applied.date) params.append('date', applied.date);
 
       const res = await fetch(`/api/events?${params.toString()}`);
       const data = await res.json();
@@ -27,44 +32,57 @@ const Home = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, dateFilter]);
+  }, [applied]);
 
   useEffect(() => {
     fetchEvents();
   }, [fetchEvents]);
 
-  // Real-time seat updates via Socket.IO
+  // Real-time updates via Socket.IO: join the "list" room while this page is open
   useEffect(() => {
     if (!socket) return;
 
+    const join = () => socket.emit('joinList');
+    if (socket.connected) join();
+    socket.on('connect', join); // re-join automatically after a reconnect
+
     const handleSeatUpdate = ({ eventId, categoryName, availableSeats }) => {
       setEvents((prev) =>
-        prev.map((event) => {
-          if (event._id !== eventId) return event;
-          return {
-            ...event,
-            categories: event.categories.map((cat) =>
-              cat.categoryName === categoryName
-                ? { ...cat, availableSeats }
-                : cat
-            ),
-          };
-        })
+        prev.map((event) =>
+          event._id !== eventId
+            ? event
+            : {
+                ...event,
+                categories: event.categories.map((cat) =>
+                  cat.categoryName === categoryName ? { ...cat, availableSeats } : cat
+                ),
+              }
+        )
       );
     };
+    const handleEventDeleted = ({ eventId }) =>
+      setEvents((prev) => prev.filter((event) => event._id !== eventId));
 
     socket.on('seatUpdated', handleSeatUpdate);
-    return () => socket.off('seatUpdated', handleSeatUpdate);
+    socket.on('eventDeleted', handleEventDeleted);
+
+    return () => {
+      socket.emit('leaveList');
+      socket.off('connect', join);
+      socket.off('seatUpdated', handleSeatUpdate);
+      socket.off('eventDeleted', handleEventDeleted);
+    };
   }, [socket]);
 
   const handleSearch = (e) => {
     e.preventDefault();
-    fetchEvents();
+    setApplied({ search: search.trim(), date: dateFilter });
   };
 
   const handleClear = () => {
     setSearch('');
     setDateFilter('');
+    setApplied({ search: '', date: '' });
   };
 
   return (
@@ -79,15 +97,10 @@ const Home = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <input
-          type="date"
-          value={dateFilter}
-          onChange={(e) => setDateFilter(e.target.value)}
-        />
+        <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
         <button type="submit" className="btn-primary">Search</button>
-        {(search || dateFilter) && (
-          <button type="button" className="btn-primary" onClick={handleClear}
-            style={{ background: '#475569' }}>
+        {(search || dateFilter || applied.search || applied.date) && (
+          <button type="button" className="btn-primary" onClick={handleClear} style={{ background: '#475569' }}>
             Clear
           </button>
         )}

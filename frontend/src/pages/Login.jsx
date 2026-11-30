@@ -31,12 +31,7 @@ const Login = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed.');
 
-      // Store refresh token separately
-      if (data.refreshToken) {
-        localStorage.setItem('eventpass_refresh', data.refreshToken);
-      }
-
-      login(data.user, data.accessToken);
+      login(data.user, data.accessToken, data.refreshToken);
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message);

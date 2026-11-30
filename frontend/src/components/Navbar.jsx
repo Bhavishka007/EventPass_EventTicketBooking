@@ -5,8 +5,8 @@ const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
@@ -17,10 +17,11 @@ const Navbar = () => {
         <li><Link to="/">Events</Link></li>
         {isAuthenticated ? (
           <>
-            <li><Link to="/bookings">My Bookings</Link></li>
+            {user?.role === 'attendee' && <li><Link to="/bookings">My Bookings</Link></li>}
             {(user?.role === 'organiser' || user?.role === 'admin') && (
               <li><Link to="/dashboard">Dashboard</Link></li>
             )}
+            {user?.role === 'admin' && <li><Link to="/admin">Admin</Link></li>}
             <li>
               <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>
                 👤 {user?.name} ({user?.role})

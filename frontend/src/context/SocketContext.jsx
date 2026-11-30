@@ -1,43 +1,29 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
 const SocketContext = createContext(null);
 
 export const SocketProvider = ({ children }) => {
-  const socketRef = useRef(null);
+  const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    // Create a single Socket.IO connection to the backend
-    socketRef.current = io('http://localhost:5000', {
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-      reconnectionAttempts: 5,
-      reconnectionDelay: 2000,
-    });
+    // One Socket.IO connection for the whole app.
+    // In development the Vite proxy forwards /socket.io to the backend (same origin).
+    const url = import.meta.env.VITE_SOCKET_URL; // optional, for separate deployments
+    const s = url ? io(url) : io();
 
-    socketRef.current.on('connect', () => {
-      console.log('✅ Socket.IO connected:', socketRef.current.id);
-      setConnected(true);
-    });
+    s.on('connect', () => setConnected(true));
+    s.on('disconnect', () => setConnected(false));
+    setSocket(s);
 
-    socketRef.current.on('disconnect', () => {
-      console.log('❌ Socket.IO disconnected');
-      setConnected(false);
-    });
-
-    // Cleanup on unmount
     return () => {
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-      }
+      s.disconnect();
     };
   }, []);
 
   return (
-    <SocketContext.Provider value={{ socket: socketRef.current, connected }}>
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={{ socket, connected }}>{children}</SocketContext.Provider>
   );
 };
 

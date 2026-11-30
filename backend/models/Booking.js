@@ -2,12 +2,13 @@ const mongoose = require('mongoose');
 
 const bookingSchema = new mongoose.Schema(
   {
+    // Unique index for this field is declared once below (schema.index)
     bookingCode: {
       type: String,
       required: true,
-      unique: true,
       uppercase: true,
     },
+    // Relationships: Booking -> User and Booking -> Event
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -25,7 +26,8 @@ const bookingSchema = new mongoose.Schema(
     ticketsBooked: {
       type: Number,
       required: true,
-      min: 1,
+      min: [1, 'Book at least 1 ticket'],
+      validate: { validator: Number.isInteger, message: 'Tickets must be a whole number' },
     },
     totalAmount: {
       type: Number,
@@ -41,8 +43,9 @@ const bookingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Indexes for efficient querying
-bookingSchema.index({ bookingCode: 1 }, { unique: true });
-bookingSchema.index({ userId: 1 });
+// Indexes
+bookingSchema.index({ bookingCode: 1 }, { unique: true });   // guarantees unique booking codes
+bookingSchema.index({ userId: 1, createdAt: -1 });           // "My bookings" (newest first)
+bookingSchema.index({ eventId: 1, status: 1 });              // organiser analytics ($lookup on eventId)
 
 module.exports = mongoose.model('Booking', bookingSchema);

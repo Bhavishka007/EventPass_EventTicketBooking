@@ -39,11 +39,7 @@ const Register = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Registration failed.');
 
-      if (data.refreshToken) {
-        localStorage.setItem('eventpass_refresh', data.refreshToken);
-      }
-
-      login(data.user, data.accessToken);
+      login(data.user, data.accessToken, data.refreshToken);
       navigate('/');
     } catch (err) {
       setError(err.message);

@@ -7,6 +7,8 @@ import Register from './pages/Register';
 import EventDetails from './pages/EventDetails';
 import BookingHistory from './pages/BookingHistory';
 import OrganiserDashboard from './pages/OrganiserDashboard';
+import AdminPanel from './pages/AdminPanel';
+import NotFound from './pages/NotFound';
 import './App.css';
 
 function App() {
@@ -15,22 +17,23 @@ function App() {
       <Navbar />
       <main className="main-content">
         <Routes>
+          {/* Public pages */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/events/:id" element={<EventDetails />} />
 
-          {/* Protected: any authenticated user */}
+          {/* Protected: attendees only */}
           <Route
             path="/bookings"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['attendee']}>
                 <BookingHistory />
               </ProtectedRoute>
             }
           />
 
-          {/* Protected: organiser / admin only */}
+          {/* Protected + role-based: organiser / admin */}
           <Route
             path="/dashboard"
             element={
@@ -39,6 +42,18 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* Protected + role-based: admin only */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminPanel />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </div>

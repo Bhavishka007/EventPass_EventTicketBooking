@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 const BookingHistory = () => {
-  const { token } = useAuth();
+  const { authFetch } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -13,9 +13,7 @@ const BookingHistory = () => {
     setLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/bookings/my', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await authFetch('/api/bookings/my');
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Could not fetch bookings.');
       setBookings(data.bookings);
@@ -28,17 +26,14 @@ const BookingHistory = () => {
 
   useEffect(() => {
     fetchBookings();
-  }, [token]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleCancel = async (bookingId) => {
     if (!window.confirm('Are you sure you want to cancel this booking?')) return;
     setCancellingId(bookingId);
     setCancelMsg('');
     try {
-      const res = await fetch(`/api/bookings/${bookingId}/cancel`, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await authFetch(`/api/bookings/${bookingId}/cancel`, { method: 'PUT' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Cancellation failed.');
       setCancelMsg('Booking cancelled successfully.');

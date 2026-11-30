@@ -521,3 +521,56 @@
   padding: 3rem;
   font-size: 1.1rem;
 }
+
+/* =====================
+   Added: live badge, dashboard summary, admin table
+   ===================== */
+.live-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.15rem 0.6rem;
+  border-radius: 20px;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+.live-on { background: rgba(52, 211, 153, 0.15); color: #34d399; }
+.live-off { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+
+.btn-small { padding: 0.35rem 0.9rem !important; font-size: 0.85rem !important; }
+
+.card-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.summary-card {
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+.summary-card span { color: #94a3b8; font-size: 0.85rem; text-transform: capitalize; }
+.summary-card strong { color: #34d399; font-size: 1.5rem; }
+
+.table-wrap { overflow-x: auto; background: #1e293b; border-radius: 12px; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #334155;
+  font-size: 0.9rem;
+}
+.data-table th { color: #94a3b8; font-weight: 600; }
+.data-table select {
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+}

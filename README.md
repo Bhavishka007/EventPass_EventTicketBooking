@@ -1,286 +1,124 @@
-<div align="center">
+# 🎟️ EventPass – Event Ticket Booking Platform
 
-# 🎟️ EventPass
-### Event Ticket Booking Platform
+A full-stack MERN capstone project. Organisers publish events with ticket categories, attendees book tickets,
+and the **remaining-seat count updates live** for everyone viewing the event (Socket.IO).
 
-[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Socket.io](https://img.shields.io/badge/Socket.io-010101?style=for-the-badge&logo=socket.io&logoColor=white)](https://socket.io/)
-[![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
-
-**A full-stack MERN capstone project for browsing, booking, and managing event tickets in real time.**
-
-[Features](#-features) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [API Docs](#-api-endpoints) • [Screenshots](#-project-structure)
-
-</div>
-
----
-
-## 📌 About The Project
-
-**EventPass** is a production-ready, full-stack event ticket booking platform built with the MERN stack. It supports three user roles — Attendees, Organisers, and Admins — with real-time seat availability updates powered by **Socket.IO**, secure authentication via **JWT (Access + Refresh tokens)**, and an **Organiser Analytics Dashboard** backed by MongoDB Aggregation Pipelines.
-
----
-
-## ✨ Features
-
-### 👤 Authentication & Authorization
-- 🔐 Secure **JWT Authentication** with Access Token (15m) + Refresh Token (7d)
-- 🔑 **Role-Based Access Control (RBAC)** — `attendee`, `organiser`, `admin`
-- 🔒 Passwords hashed with **bcryptjs**
-
-### 🎪 Event Management
-- 📋 Browse all upcoming events with **search & date filter**
-- 🎫 Multi-category tickets per event (VIP, General, etc.) with individual pricing & capacity
-- ➕ Organisers can **create, update, and delete** their events
-
-### 🎟️ Ticket Booking
-- ✅ Book tickets by selecting category & quantity
-- 🔖 Auto-generated **unique Booking Code** (via Node.js `crypto`)
-- ❌ Cancel bookings with automatic **seat restoration**
-- 📋 Full **Booking History** for every user
-
-### ⚡ Real-Time Updates
-- 🔴 **Live seat count updates** using Socket.IO — no page refresh needed
-- Seat availability updates instantly for all connected users on every booking or cancellation
-
-### 📊 Organiser Dashboard
-- Analytics powered by **MongoDB Aggregation Pipeline** (`$lookup` → `$unwind` → `$group` → `$project`)
-- View **total tickets sold** and **total revenue** per event
-- Create new events directly from the dashboard
-
----
-
-## 🛠 Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| **Frontend** | React 18, Vite, React Router v6 |
-| **Backend** | Node.js, Express.js (MVC Pattern) |
-| **Database** | MongoDB, Mongoose ODM |
-| **Real-Time** | Socket.IO (WebSockets) |
-| **Auth** | JWT (Access + Refresh Tokens), bcryptjs |
-| **Styling** | Pure CSS (Custom Dark Theme) |
-| **API Calls** | Native Fetch API |
+| Backend | Node.js, Express, Mongoose (MongoDB) |
+| Auth | bcrypt (password hashing), jsonwebtoken (access + refresh tokens) |
+| Real-time | socket.io (server) / socket.io-client (React) |
+| Booking codes | Node.js core module `crypto` |
+| Frontend | React 18 (Vite), react-router-dom, Fetch API, Context API |
+| Config | dotenv |
 
----
+## Features
 
-## 📁 Project Structure
+- **Roles:** attendee, organiser, admin (RBAC middleware + role-protected React routes)
+- **Event CRUD** with multiple ticket categories (price + capacity); organisers edit/delete only their own events
+- **Booking** with an atomic availability check (no overselling, even with simultaneous buyers); **cancellation restores the seats**
+- **Live seat count** through Socket.IO rooms (one room per event + one for the event list)
+- **Unique booking code** (`EP-9F3A21C7`) generated with `crypto.randomBytes`
+- **Organiser dashboard** – aggregation pipeline: tickets sold and revenue per event (updates live)
+- **Admin panel** – list users, change roles, delete users, platform statistics (aggregation)
+- JWT **access token (15 min) + refresh token (7 days)**; the React app refreshes silently and logout revokes the refresh token
+
+## Project structure
 
 ```
-eventpass-ticket-booking/
-│
-├── backend/
-│   ├── config/
-│   │   ├── db.js               # MongoDB connection
-│   │   └── socket.js           # Socket.IO initialization
-│   ├── controllers/
-│   │   ├── authController.js   # Register, Login, Refresh, Me
-│   │   ├── eventController.js  # CRUD + Aggregation Analytics
-│   │   └── bookingController.js# Book, Cancel, History
-│   ├── middleware/
-│   │   ├── authMiddleware.js   # JWT protect middleware
-│   │   ├── rbacMiddleware.js   # Role-based access control
-│   │   └── errorHandler.js     # Centralized error handler
-│   ├── models/
-│   │   ├── User.js             # User schema (name, email, role)
-│   │   ├── Event.js            # Event schema (categories, seats)
-│   │   └── Booking.js          # Booking schema (bookingCode, status)
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── eventRoutes.js
-│   │   └── bookingRoutes.js
-│   ├── .env                    # Environment variables (not committed)
-│   ├── package.json
-│   └── server.js               # Express + Socket.IO server
-│
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   │   ├── Navbar.jsx
-    │   │   ├── EventCard.jsx
-    │   │   └── ProtectedRoute.jsx
-    │   ├── context/
-    │   │   ├── AuthContext.jsx  # Auth state + localStorage
-    │   │   └── SocketContext.jsx# Single Socket.IO instance
-    │   ├── pages/
-    │   │   ├── Home.jsx         # Event listing + real-time seats
-    │   │   ├── EventDetails.jsx # Event info + booking form
-    │   │   ├── Login.jsx
-    │   │   ├── Register.jsx
-    │   │   ├── BookingHistory.jsx
-    │   │   └── OrganiserDashboard.jsx
-    │   ├── App.jsx
-    │   └── main.jsx
-    ├── index.html
-    ├── vite.config.js
-    └── package.json
+backend/
+  config/        db.js, socket.js
+  models/        User.js, Event.js, Booking.js
+  controllers/   authController, eventController, bookingController, adminController
+  routes/        authRoutes, eventRoutes, bookingRoutes, adminRoutes
+  middleware/    authMiddleware (protect), rbacMiddleware (authorize), errorHandler
+  utils/         AppError, tokens, generateBookingCode
+  seed.js        creates admin + demo users and events
+  server.js
+frontend/src/
+  context/       AuthContext (login, logout, authFetch with auto-refresh), SocketContext
+  components/    Navbar, ProtectedRoute (role aware), EventCard
+  pages/         Home, EventDetails, Login, Register, BookingHistory, OrganiserDashboard, AdminPanel, NotFound
+postman/         EventPass.postman_collection.json
 ```
 
----
+## Getting started
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-Make sure you have the following installed:
-- [Node.js](https://nodejs.org/) v18+
-- [MongoDB](https://www.mongodb.com/try/download/community) (local) or a [MongoDB Atlas](https://www.mongodb.com/atlas) URI
-- npm v9+
-
----
-
-### 1️⃣ Clone the Repository
+Prerequisites: Node.js 18+ and a running MongoDB (local or Atlas).
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/eventpass-ticket-booking.git
-cd eventpass-ticket-booking
-```
-
----
-
-### 2️⃣ Setup Backend
-
-```bash
+# 1. Backend
 cd backend
+cp .env.example .env        # then edit the secrets (never commit .env)
 npm install
-```
+npm run seed                # creates admin + demo data
+npm run dev                 # http://localhost:5000
 
-Create a `.env` file inside `backend/`:
-
-```env
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/eventpass
-JWT_SECRET=supersecretkey_eventpass_123
-JWT_REFRESH_SECRET=superrefreshsecretkey_eventpass_456
-```
-
-Start the backend server:
-
-```bash
-npm run dev
-```
-
-> Server runs on **http://localhost:5000**
-
----
-
-### 3️⃣ Setup Frontend
-
-```bash
-cd ../frontend
+# 2. Frontend (new terminal)
+cd frontend
 npm install
-npm run dev
+npm run dev                 # http://localhost:5173
 ```
 
-> App runs on **http://localhost:5173**
+The Vite dev server proxies `/api` and `/socket.io` to the backend, so no CORS setup is needed.
 
----
+### Demo accounts (created by `npm run seed`)
 
-### ✅ You're all set!
-
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-| Role | How to access |
-|---|---|
-| **Attendee** | Register with role `attendee` → Browse & Book |
-| **Organiser** | Register with role `organiser` → Dashboard → Create Events |
-| **Admin** | Manually set `role: "admin"` in MongoDB |
-
----
-
-## 🌐 API Endpoints
-
-### 🔐 Auth Routes — `/api/auth`
-
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/register` | Public | Register new user |
-| `POST` | `/login` | Public | Login & get tokens |
-| `POST` | `/refresh` | Public | Refresh access token |
-| `GET` | `/me` | Private | Get logged-in user |
-
-### 🎪 Event Routes — `/api/events`
-
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `GET` | `/` | Public | Get all events (search, date filter) |
-| `GET` | `/:id` | Public | Get single event |
-| `POST` | `/` | Organiser/Admin | Create event |
-| `PUT` | `/:id` | Organiser/Admin | Update event |
-| `DELETE` | `/:id` | Organiser/Admin | Delete event |
-| `GET` | `/organiser/analytics` | Organiser/Admin | Aggregation analytics |
-
-### 🎟️ Booking Routes — `/api/bookings`
-
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/` | Attendee | Create booking |
-| `GET` | `/my` | Private | My booking history |
-| `PUT` | `/:id/cancel` | Private | Cancel booking |
-| `GET` | `/event/:eventId` | Organiser/Admin | All bookings for an event |
-
----
-
-## ⚙️ Environment Variables
-
-| Variable | Description | Default |
+| Role | Email | Password |
 |---|---|---|
-| `PORT` | Backend server port | `5000` |
-| `MONGO_URI` | MongoDB connection string | `mongodb://localhost:27017/eventpass` |
-| `JWT_SECRET` | Secret for access token signing | — |
-| `JWT_REFRESH_SECRET` | Secret for refresh token signing | — |
+| Admin | admin@eventpass.com | Admin@123 |
+| Organiser | organiser@eventpass.com | Organiser@123 |
+| Attendee | attendee@eventpass.com | Attendee@123 |
 
-> ⚠️ **Never commit your `.env` file.** It is listed in `.gitignore`.
+Public registration can only create attendees and organisers. Admin accounts exist only through the seed script.
 
----
+### Environment variables (`backend/.env`)
 
-## 🔑 Key Implementation Highlights
+| Variable | Purpose |
+|---|---|
+| `PORT` | API port (default 5000) |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Signs access tokens |
+| `JWT_REFRESH_SECRET` | Signs refresh tokens (must differ from `JWT_SECRET`) |
+| `CLIENT_URL` | Optional – allowed Socket.IO origin if the frontend is not on `http://localhost:5173` |
 
-### Unique Booking Code (Node.js crypto)
-```js
-const generateBookingCode = () =>
-  crypto.randomBytes(4).toString('hex').toUpperCase();
-// Output: "A3F2B1C9"
-```
+## API
 
-### Real-Time Seat Update (Socket.IO)
-```js
-// Server emits on every booking / cancellation
-getIO().emit('seatUpdated', { eventId, categoryName, availableSeats });
+Base URL: `http://localhost:5000/api`. Protected routes need `Authorization: Bearer <accessToken>`.
 
-// Client listens and updates UI instantly
-socket.on('seatUpdated', ({ eventId, categoryName, availableSeats }) => {
-  // update React state without page refresh
-});
-```
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Register (attendee / organiser) |
+| POST | `/auth/login` | Public | Login → access + refresh token |
+| POST | `/auth/refresh` | Public | New access token from a refresh token |
+| POST | `/auth/logout` | Public | Revoke the refresh token |
+| GET | `/auth/me` | Protected | Current user |
+| GET | `/events` | Public | List events (`?search=&date=`) |
+| GET | `/events/:id` | Public | Event details |
+| POST | `/events` | Organiser, Admin | Create event |
+| PUT | `/events/:id` | Owner, Admin | Update event |
+| DELETE | `/events/:id` | Owner, Admin | Delete event (cancels its bookings) |
+| GET | `/events/organiser/analytics` | Organiser, Admin | Tickets sold + revenue per event (aggregation) |
+| POST | `/bookings` | Attendee | Book tickets |
+| GET | `/bookings/my` | Protected | My bookings |
+| PUT | `/bookings/:id/cancel` | Owner, Admin | Cancel booking, restore seats |
+| GET | `/bookings/event/:eventId` | Organiser (own), Admin | Bookings of an event |
+| GET | `/admin/users` | Admin | List users |
+| PATCH | `/admin/users/:id/role` | Admin | Change role |
+| DELETE | `/admin/users/:id` | Admin | Delete user |
+| GET | `/admin/stats` | Admin | Platform statistics (aggregation) |
 
-### MongoDB Aggregation Pipeline
-```js
-Event.aggregate([
-  { $match: { organiserId } },
-  { $lookup: { from: 'bookings', localField: '_id', foreignField: 'eventId', as: 'bookings' }},
-  { $unwind: { path: '$bookings', preserveNullAndEmpty: true }},
-  { $group: { _id: '$_id', title: { $first: '$title' },
-      totalTicketsSold: { $sum: '$bookings.ticketsBooked' },
-      totalRevenue: { $sum: '$bookings.totalAmount' }}},
-  { $project: { title: 1, totalTicketsSold: 1, totalRevenue: 1 }}
-]);
-```
+Socket.IO events: client → `joinEvent(id)`, `leaveEvent(id)`, `joinList`, `leaveList`; server → `seatUpdated {eventId, categoryName, availableSeats}`, `eventDeleted {eventId}`.
 
----
+## Testing with Postman
 
-## 👨‍💻 Author
+Import `postman/EventPass.postman_collection.json`, make sure `npm run seed` has been run, then run the whole collection
+in order with the Collection Runner (54 requests, 86 assertions). Tokens and ids are passed between requests automatically.
 
-Built with ❤️ as a **Full-Stack MERN Capstone Project**
+## Database design
 
----
-
-<div align="center">
-
-⭐ **If you found this project helpful, please give it a star!** ⭐
-
-</div>
+- **User** – name, email (unique index), password (bcrypt hash), role, refreshTokenHashes
+- **Event** – title, description, location, date, `organiserId → User`, categories[ {categoryName, price, capacity, availableSeats} ], totalSeats. Indexes: `date`, `organiserId`
+- **Booking** – bookingCode (unique index), `userId → User`, `eventId → Event`, categoryName, ticketsBooked, totalAmount, status. Indexes: `bookingCode` (unique), `{userId, createdAt}`, `{eventId, status}`

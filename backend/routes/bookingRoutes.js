@@ -9,14 +9,14 @@ const {
 const { protect } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/rbacMiddleware');
 
-// All booking routes are protected
+// All booking routes need a logged-in user
 router.use(protect);
 
-// Attendee routes
-router.post('/', authorize('attendee', 'admin'), createBooking);
+// Attendees book tickets
+router.post('/', authorize('attendee'), createBooking);
 router.get('/my', getMyBookings);
 
-// Cancel a booking
+// Owner (or admin) cancels – ownership is checked inside the controller
 router.put('/:id/cancel', cancelBooking);
 
 // Organiser / admin: view all bookings for an event
