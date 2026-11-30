@@ -83,7 +83,7 @@ const AdminPanel = () => {
         </div>
       )}
 
-      <h3 style={{ color: '#94a3b8', margin: '1.5rem 0 0.5rem' }}>👥 Users</h3>
+      <h3 style={{ color: 'var(--muted)', margin: '1.5rem 0 0.5rem' }}>👥 Users</h3>
       <div className="table-wrap">
         <table className="data-table">
           <thead>

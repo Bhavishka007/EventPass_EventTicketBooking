@@ -1,6 +1,29 @@
 /* =====================
-   EventPass – Global CSS
+   EventPass – Global CSS (design tokens + base styles)
    ===================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --brand: #f05537;          /* primary action colour (Eventbrite-style orange) */
+  --brand-dark: #d1410c;
+  --brand-soft: #fff1ee;
+  --ink: #1e0a3c;            /* headings / main text (deep purple-navy) */
+  --text: #39364f;
+  --muted: #6f7287;
+  --bg: #f8f7fa;
+  --surface: #ffffff;
+  --line: #e6e4ee;
+  --success: #0a7d4a;
+  --success-soft: #e6f6ee;
+  --warn: #b45309;
+  --warn-soft: #fff4e0;
+  --danger: #d12e2e;
+  --danger-soft: #fdecec;
+  --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(30, 10, 60, 0.06), 0 1px 3px rgba(30, 10, 60, 0.08);
+  --shadow-md: 0 8px 24px rgba(30, 10, 60, 0.10);
+  --shadow-lg: 0 18px 44px rgba(30, 10, 60, 0.16);
+}
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -8,19 +31,21 @@
   padding: 0;
 }
 
+html { scroll-behavior: smooth; }
+
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #0f172a;
-  color: #e2e8f0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
   min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.25; }
 
-button {
-  cursor: pointer;
-  font-family: inherit;
-}
+a { color: inherit; text-decoration: none; }
+
+button { cursor: pointer; font-family: inherit; }
+
+input, select, textarea { font-family: inherit; }

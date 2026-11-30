@@ -202,7 +202,7 @@ const OrganiserDashboard = () => {
       <p className="page-subtitle">Manage your events and track ticket sales in real time.</p>
 
       {/* Analytics Section */}
-      <h3 style={{ color: '#94a3b8', marginBottom: '0.5rem' }}>📈 Event Analytics</h3>
+      <h3 style={{ color: 'var(--muted)', marginBottom: '0.5rem' }}>📈 Event Analytics</h3>
       {analyticsError && <div className="alert alert-error">{analyticsError}</div>}
       {formSuccess && !formError && <div className="alert alert-success">{formSuccess}</div>}
 
@@ -264,7 +264,7 @@ const OrganiserDashboard = () => {
 
           {/* Categories */}
           <div style={{ marginBottom: '1rem' }}>
-            <label style={{ color: '#94a3b8', fontSize: '0.9rem', display: 'block', marginBottom: '0.5rem' }}>
+            <label style={{ color: 'var(--muted)', fontSize: '0.9rem', display: 'block', marginBottom: '0.5rem' }}>
               🎫 Ticket Categories
             </label>
             {categories.map((cat, index) => (
@@ -319,7 +319,7 @@ const OrganiserDashboard = () => {
                 </button>
               </div>
             ))}
-            <button type="button" onClick={addCategory} className="btn-primary" style={{ background: '#334155', marginTop: '0.5rem' }}>
+            <button type="button" onClick={addCategory} className="btn-primary btn-secondary" style={{ marginTop: '0.5rem' }}>
               + Add Category
             </button>
           </div>
@@ -329,7 +329,7 @@ const OrganiserDashboard = () => {
               {saving ? 'Saving…' : editingId ? 'Save Changes' : 'Create Event'}
             </button>
             {editingId && (
-              <button type="button" className="btn-primary" style={{ background: '#475569' }} onClick={resetForm}>
+              <button type="button" className="btn-primary btn-secondary" onClick={resetForm}>
                 Cancel Edit
               </button>
             )}

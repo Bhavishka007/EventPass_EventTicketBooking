@@ -21,8 +21,8 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
     return (
       <div style={{ textAlign: 'center', padding: '3rem' }}>
-        <h2 style={{ color: '#ef4444' }}>403 – Access Denied</h2>
-        <p style={{ color: '#94a3b8', marginTop: '0.5rem' }}>
+        <h2 style={{ color: 'var(--danger)' }}>403 – Access Denied</h2>
+        <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
           You do not have permission to view this page.
         </p>
       </div>

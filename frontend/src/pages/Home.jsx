@@ -87,24 +87,34 @@ const Home = () => {
 
   return (
     <div>
-      <h1 className="page-title">🎟 Upcoming Events</h1>
-      <p className="page-subtitle">Browse and book tickets for the hottest events near you.</p>
+      <section className="hero">
+        <div className="hero-inner">
+          <span className="hero-kicker">● Live seat availability</span>
+          <h1>Find your next unforgettable experience</h1>
+          <p>Concerts, talks, comedy nights and more. Book in seconds and watch seats update in real time.</p>
 
-      <form className="search-bar" onSubmit={handleSearch}>
-        <input
-          type="text"
-          placeholder="Search by title or location…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
-        <button type="submit" className="btn-primary">Search</button>
-        {(search || dateFilter || applied.search || applied.date) && (
-          <button type="button" className="btn-primary" onClick={handleClear} style={{ background: '#475569' }}>
-            Clear
-          </button>
-        )}
-      </form>
+          <form className="search-bar" onSubmit={handleSearch}>
+            <input
+              type="text"
+              placeholder="Search by title or location…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
+            <button type="submit" className="btn-primary">Search</button>
+            {(search || dateFilter || applied.search || applied.date) && (
+              <button type="button" className="btn-primary btn-secondary" onClick={handleClear}>
+                Clear
+              </button>
+            )}
+          </form>
+        </div>
+      </section>
+
+      <div className="section-head">
+        <h2 className="section-title">🎟 Upcoming Events</h2>
+        {!loading && !error && <span className="section-count">{events.length} event{events.length === 1 ? '' : 's'}</span>}
+      </div>
 
       {error && <div className="alert alert-error">{error}</div>}
 

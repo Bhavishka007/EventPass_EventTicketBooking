@@ -23,7 +23,7 @@ const Navbar = () => {
             )}
             {user?.role === 'admin' && <li><Link to="/admin">Admin</Link></li>}
             <li>
-              <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>
+              <span className="navbar-user">
                 👤 {user?.name} ({user?.role})
               </span>
             </li>
